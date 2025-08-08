@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Abdominal Anatomy MCQ — UMST Faculty of Medicine</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#0b1020; --ink:#e5e7eb; --muted:#9ca3af;
+    --line:#1f2937; --accent:#22c55e; --danger:#ef4444; --brand:#d91f26;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(135deg,#0b1226,#0f172a);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:18px}
+  header{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:12px;text-align:center}
+  header img{width:100px;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+  .uni{font-weight:800;font-size:18px;line-height:1.2}
+  .dept{color:var(--muted);font-size:14px}
+  .batch{color:#e9e9e9;font-weight:600}
+  .card{background:linear-gradient(180deg,#0b1020,#090f1a);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:18px}
+  .title{font-weight:800;font-size:22px;margin:2px 0 10px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--muted);font-size:12px}
+  .meter{height:10px;background:#0b0f1a;border:1px solid #23314a;border-radius:999px;overflow:hidden}
+  .meter>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#22d3ee);transition:width .35s ease}
+  .qbox{margin-top:16px}
+  .q{font-weight:700;margin:2px 0 8px}
+  .options{display:grid;gap:10px;margin-top:8px}
+  label.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #263243;background:#0b1020;border-radius:12px;padding:10px;cursor:pointer}
+  input[type=radio]{margin-top:4px}
+  .feedback{margin-top:10px;font-size:14px}
+  .good{color:var(--accent)}
+  .bad{color:var(--danger)}
+  .controls{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+  button{background:#1f2937;color:var(--ink);border:1px solid #2a394d;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+  button.primary{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#3b82f6}
+  button:disabled{opacity:.6;cursor:not-allowed}
+  .muted{color:var(--muted)}
+  .summary{margin-top:16px}
+  .kicker{color:#a7f3d0;font-weight:700}
+  .footer-note{margin-top:10px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.jpg" alt="UMST Logo" />
+    <div class="uni">University of Medical Sciences & Technology</div>
+    <div class="dept">Faculty of Medicine</div>
+    <div class="batch">Batch 30 & 28 – Abha Center</div>
+  </header>
+
+  <div class="card">
+    <div class="title">Abdominal Anatomy — MCQ Quiz</div>
+    <div class="meta">
+      <span class="pill">Batch 30 & 28 – Abha Center</span>
+      <span class="pill">Format: Clinical vignettes (simple)</span>
+      <span class="pill">Questions: <span id="total">0</span></span>
+      <span class="pill">Score: <b id="score">0</b></span>
+      <span class="pill">Q <b id="idx">0</b>/<b id="tidx">0</b></span>
+      <span class="pill" style="border-color:var(--accent); color:var(--accent);">Created by Dr. Salaheldin Terair</span>
+    </div>
+    <div class="meter"><span id="bar"></span></div>
+
+    <div id="mount" class="qbox"></div>
+
+    <div class="controls">
+      <button id="submitBtn" class="primary" disabled>Submit</button>
+      <button id="nextBtn" disabled>Next</button>
+      <button id="restartBtn">Restart</button>
+    </div>
+    <div class="footer-note">Tip: select an option, submit to see feedback, then go next.</div>
+  </div>
+</div>
+
+<script>
+/* -------------------- DATA -------------------- */
+/* General Abdominal Anatomy for first-year level; simple clinical scenarios. */
+const QUESTIONS = [
+  // Abdominal wall & landmarks
+  { q:"A stab wound 2 cm above and medial to the ASIS risks injuring which structure in the inguinal canal?",
+    options:["Inferior epigastric artery","Ilioinguinal nerve","Femoral nerve","Obturator nerve"],
+    answer:1,
+    explanation:"The ilioinguinal nerve traverses the inguinal canal and exits the superficial ring."
+  },
+  { q:"During laparoscopic entry at the midline infraumbilical region, which structure is least likely to be injured?",
+    options:["Inferior epigastric vessels","Linea alba","Urachus remnant","Deep circumflex iliac vessels"],
+    answer:1,
+    explanation:"The linea alba is relatively avascular; inferior epigastrics run lateral to the midline."
+  },
+  { q:"An indirect inguinal hernia in a young male most commonly passes:",
+    options:["Medial to inferior epigastric vessels","Through Hesselbach’s triangle","Through the deep inguinal ring","Directly through the conjoint tendon"],
+    answer:2,
+    explanation:"Indirect hernias pass via the deep ring lateral to inferior epigastrics."
+  },
+  { q:"Pain from appendicitis is initially referred to the periumbilical region because the appendix afferents enter at:",
+    options:["T6","T8","T10","T12"],
+    answer:2,
+    explanation:"Early visceral pain is referred to T10 dermatomal region (periumbilical)."
+  },
+
+  // Peritoneum & mesenteries
+  { q:"A patient with peritonitis prefers hip flexion due to irritation of the psoas fascia. The inflamed structure likely lies in the:",
+    options:["Infracolic compartment","Lesser sac","Retroperitoneum","Pelvic cavity"],
+    answer:2,
+    explanation:"Psoas is retroperitoneal; retrocecal appendix or retroperitoneal inflammation can irritate it."
+  },
+  { q:"The omental (epiploic) foramen connects the greater sac to the:",
+    options:["Pelvic cavity","Lesser sac","Right paracolic gutter","Infracolic compartment"],
+    answer:1,
+    explanation:"Omental foramen (of Winslow) opens into the lesser sac behind the hepatoduodenal ligament."
+  },
+  { q:"During a Pringle maneuver, which structure is clamped?",
+    options:["Hepatogastric ligament","Hepatoduodenal ligament","Round ligament of liver","Coronary ligament"],
+    answer:1,
+    explanation:"Hepatoduodenal ligament contains portal triad (hepatic artery proper, portal vein, bile duct)."
+  },
+
+  // Esophagus, stomach, duodenum
+  { q:"Posterior gastric ulcer erodes a large artery causing massive bleeding. Most likely vessel?",
+    options:["Left gastric artery","Splenic artery","Gastroduodenal artery","Left gastroepiploic artery"],
+    answer:1,
+    explanation:"The splenic artery runs along the superior border of the pancreas posterior to the stomach."
+  },
+  { q:"A duodenal ulcer in the posterior wall of the first part of the duodenum may erode the:",
+    options:["SMA","Common bile duct","Gastroduodenal artery","Portal vein"],
+    answer:2,
+    explanation:"The gastroduodenal artery passes posterior to the first part of the duodenum."
+  },
+  { q:"Hypertrophic pyloric stenosis involves which muscle layer?",
+    options:["Circular muscle of pylorus","Longitudinal muscle of pylorus","Muscularis mucosae","Oblique gastric layer"],
+    answer:0,
+    explanation:"It is due to hypertrophy of the circular muscle near the pylorus."
+  },
+
+  // Liver, biliary, pancreas, spleen
+  { q:"Obstruction at the ampulla of Vater will most directly dilate which structure?",
+    options:["Right hepatic duct","Cystic duct","Common bile duct","Left intrahepatic ducts only"],
+    answer:2,
+    explanation:"Ampullary obstruction backs up the common bile duct (and pancreatic duct)."
+  },
+  { q:"A laceration of the spleen is suspected after left rib fractures (9–11). The spleen lies against which surface?",
+    options:["Anterior abdominal wall","Left kidney posteriorly","Right kidney posteriorly","Head of pancreas"],
+    answer:1,
+    explanation:"The spleen lies in the LUQ against the left kidney, ribs 9–11 posteriorly."
+  },
+  { q:"The uncinate process of the pancreas lies posterior to the SMA and SMV. It is a derivative of the:",
+    options:["Dorsal pancreatic bud","Ventral pancreatic bud","Hepatic diverticulum","Midgut"],
+    answer:1,
+    explanation:"Ventral bud forms the uncinate process and part of the head."
+  },
+  { q:"A gallstone impacts in Hartmann’s pouch (infundibulum). Pain typically localizes to the right upper quadrant and may refer to:",
+    options:["Left shoulder (C3–5)","Right shoulder (C3–5)","Umbilicus (T10)","Inguinal region (L1)"],
+    answer:1,
+    explanation:"Diaphragmatic irritation via phrenic (C3–5) refers to the right shoulder."
+  },
+
+  // Small & large intestine; blood supply
+  { q:"The midgut is primarily supplied by the:",
+    options:["Celiac trunk","Superior mesenteric artery","Inferior mesenteric artery","Internal iliac artery"],
+    answer:1,
+    explanation:"SMA supplies midgut (2nd part of duodenum to proximal 2/3 of transverse colon)."
+  },
+  { q:"McBurney’s point for appendectomy is located at the junction of the right ASIS and umbilicus at approximately:",
+    options:["Distal third from ASIS","Proximal third from ASIS","Midpoint","1 cm medial to ASIS"],
+    answer:0,
+    explanation:"Classically at the junction of lateral and middle thirds from the ASIS to umbilicus."
+  },
+  { q:"The foregut–midgut watershed anastomoses along the lesser curvature typically involve:",
+    options:["Left & right gastric arteries","Left & right gastroepiploic arteries","Short gastrics & left gastric","Left gastric & splenic artery directly"],
+    answer:0,
+    explanation:"Right gastric (from hepatic) anastomoses with left gastric (from celiac trunk)."
+  },
+  { q:"A colon cancer at the splenic flexure risks ischemia because this region is a watershed between:",
+    options:["Celiac & SMA","SMA & IMA","IMA & internal iliac","SMA & renal arteries"],
+    answer:1,
+    explanation:"Splenic flexure is SMA–IMA watershed (Griffith’s point)."
+  },
+
+  // Portal system & anastomoses
+  { q:"Caput medusae in portal hypertension is due to dilation of veins around the umbilicus via which anastomosis?",
+    options:["Left gastric ↔ azygos","Paraumbilical ↔ superficial epigastric","Superior rectal ↔ middle/inferior rectal","Retroperitoneal colic ↔ lumbar"],
+    answer:1,
+    explanation:"Paraumbilical veins (portal) anastomose with superficial epigastrics (systemic)."
+  },
+  { q:"Esophageal varices reflect portal–systemic anastomoses between:",
+    options:["Left gastric (portal) and azygos (systemic)","Splenic (portal) and renal (systemic)","Inferior mesenteric (portal) and iliac (systemic)","Superior rectal (systemic) and middle rectal (portal)"],
+    answer:0,
+    explanation:"Left gastric (portal) ↔ azygos/hemiazygos (systemic) at lower esophagus."
+  },
+  { q:"Hemorrhoids (internal) can occur with portal hypertension due to dilation between:",
+    options:["Superior rectal (portal) and middle/inferior rectal (systemic)","Left gastric (portal) and azygos","Paraumbilical and superficial epigastric","Retroperitoneal colic and lumbar"],
+    answer:0,
+    explanation:"Superior rectal (portal) anastomoses with middle/inferior rectal veins (systemic)."
+  },
+
+  // Kidneys, ureters, suprarenal
+  { q:"A posterior approach to the left kidney risks injuring which nerve running on the quadratus lumborum?",
+    options:["Iliohypogastric nerve","Obturator nerve","Genitofemoral nerve","Femoral nerve"],
+    answer:0,
+    explanation:"Iliohypogastric and ilioinguinal descend across QL posterior to the kidney."
+  },
+  { q:"Ureteric colic pain radiates from flank to groin. The ureter crosses anterior to which vessel near the pelvic brim?",
+    options:["External iliac artery","Internal iliac artery","Common iliac vein","Gonadal vein"],
+    answer:0,
+    explanation:"Ureter crosses anterior to the external iliac artery at the pelvic brim (also ‘water under the bridge’ at uterine artery)."
+  },
+  { q:"The left renal vein receives which tributary that the right renal vein does not?",
+    options:["Right gonadal vein","Left gonadal vein","Right suprarenal vein","Hepatic vein"],
+    answer:1,
+    explanation:"Left gonadal and left suprarenal drain into the left renal vein (right side drains to IVC)."
+  },
+  { q:"The adrenal medulla is functionally a modified sympathetic ganglion derived from:",
+    options:["Neural crest cells","Placodes","Neural tube","Mesonephros"],
+    answer:0,
+    explanation:"Chromaffin cells (neural crest) act like postganglionic neurons releasing catecholamines."
+  },
+
+  // Aorta & IVC
+  { q:"A pulsatile mass above the umbilicus suggests an abdominal aortic aneurysm near the origin of which branch?",
+    options:["Celiac trunk","Superior mesenteric artery","Inferior mesenteric artery","Renal arteries"],
+    answer:1,
+    explanation:"Infrarenal AAAs often lie near the SMA origin level (L1) — classically the celiac at T12, SMA L1, IMA L3."
+  },
+  { q:"Which posterior abdominal wall muscle forms the lateral arcuate ligament relation to the diaphragm?",
+    options:["Psoas major","Quadratus lumborum","Iliacus","Transversus abdominis"],
+    answer:1,
+    explanation:"The lateral arcuate ligament crosses quadratus lumborum; medial arcuate crosses psoas."
+  },
+
+  // Lymph & autonomics
+  { q:"Testicular cancer metastasizes first to which lymph nodes?",
+    options:["Superficial inguinal","External iliac","Deep inguinal","Para-aortic (lumbar)"],
+    answer:3,
+    explanation:"Testes drain to para-aortic (lumbar) nodes at L1–L2 (embryologic origin)."
+  },
+  { q:"Cutaneous lymph from the umbilicus region primarily drains to:",
+    options:["Axillary nodes","Deep inguinal nodes","Para-aortic nodes","Internal iliac nodes"],
+    answer:0,
+    explanation:"Above the umbilicus → axillary nodes; below → superficial inguinal nodes."
+  },
+  { q:"Post-vagotomy, which region of the gut loses most parasympathetic input?",
+    options:["Foregut and midgut","Hindgut","Rectum only","Anal canal below pectinate line"],
+    answer:0,
+    explanation:"Vagus supplies foregut + midgut; pelvic splanchnics (S2–S4) supply hindgut."
+  },
+
+  // Hernias & clinical
+  { q:"A direct inguinal hernia emerges through the posterior wall of the inguinal canal within Hesselbach’s triangle, which is bounded by:",
+    options:["Inguinal ligament, inferior epigastric vessels, lateral border of rectus abdominis","Femoral vein, lacunar ligament, pubic tubercle","Semilunar line, arcuate line, ASIS","Pectineal line, Cooper’s ligament, iliopectineal arch"],
+    answer:0,
+    explanation:"Triangle: inguinal ligament (inferior), inferior epigastric vessels (lateral), rectus abdominis (medial)."
+  },
+  { q:"Strangulation of a femoral hernia most often occurs at the sharp edge of the:",
+    options:["Inguinal ligament","Lacunar ligament (Gimbernat)","Pectineal ligament","Conjoint tendon"],
+    answer:1,
+    explanation:"The lacunar ligament forms the medial boundary of the femoral ring and can strangulate a hernia."
+  }
+];
+
+/* -------------------- QUIZ ENGINE -------------------- */
+let idx = 0;               // 0-based question index
+let score = 0;             // +1 per correct
+let answered = false;
+
+const $mount = document.getElementById("mount");
+const $submit = document.getElementById("submitBtn");
+const $next = document.getElementById("nextBtn");
+const $restart = document.getElementById("restartBtn");
+const $score = document.getElementById("score");
+const $bar = document.getElementById("bar");
+const $idx = document.getElementById("idx");
+const $tidx = document.getElementById("tidx");
+const $total = document.getElementById("total");
+
+$total.textContent = QUESTIONS.length;
+$tidx.textContent = QUESTIONS.length;
+
+function renderQuestion() {
+  const q = QUESTIONS[idx];
+  $mount.innerHTML = `
+    <div class="q"><span class="pill" style="border-color:#334155">Q${idx+1}</span> ${q.q}</div>
+    <div class="options">
+      ${q.options.map((opt,i)=>`
+        <label class="opt">
+          <input type="radio" name="opt" value="${i}">
+          <div>${String.fromCharCode(65+i)}. ${opt}</div>
+        </label>
+      `).join("")}
+    </div>
+    <div id="fb" class="feedback muted"></div>
+  `;
+  $idx.textContent = idx+1;
+  answered = false;
+  $submit.disabled = true;
+  $next.disabled = true;
+
+  // enable submit when an option is chosen
+  [...$mount.querySelectorAll('input[type=radio]')].forEach(r=>{
+    r.addEventListener('change', ()=>{ $submit.disabled = false; });
+  });
+
+  updateMeter();
+}
+
+function updateMeter(){
+  const pct = Math.round(((idx) / QUESTIONS.length) * 100);
+  $bar.style.width = pct + "%";
+}
+
+$submit.addEventListener('click', ()=>{
+  if (answered) return;
+  const sel = $mount.querySelector('input[type=radio]:checked');
+  if (!sel) return;
+  answered = true;
+  const choice = Number(sel.value);
+  const q = QUESTIONS[idx];
+  const fb = document.getElementById('fb');
+
+  if (choice === q.answer) {
+    score += 1;
+    fb.innerHTML = `<span class="good">Correct.</span> ${q.explanation}`;
+  } else {
+    fb.innerHTML = `<span class="bad">Not quite.</span> ${q.explanation}`;
+  }
+  document.getElementById('score').textContent = score;
+  $next.disabled = false;
+  $submit.disabled = true;
+});
+
+$next.addEventListener('click', ()=>{
+  if (idx < QUESTIONS.length - 1) {
+    idx += 1;
+    renderQuestion();
+  } else {
+    finish();
+  }
+});
+
+$restart.addEventListener('click', ()=>{
+  idx = 0; score = 0;
+  document.getElementById('score').textContent = score;
+  renderQuestion();
+});
+
+function finish(){
+  $mount.innerHTML = `
+    <div class="summary">
+      <div class="kicker">Quiz Complete</div>
+      <p>You scored <b>${score}</b> / <b>${QUESTIONS.length}</b>.</p>
+      <p class="muted">Review: refresh the page or press <b>Restart</b> to try again.</p>
+    </div>
+  `;
+  $next.disabled = true;
+  $submit.disabled = true;
+  $bar.style.width = "100%";
+}
+
+/* init */
+renderQuestion();
+</script>
+</body>
+</html>
